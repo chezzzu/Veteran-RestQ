@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using Unity.Cinemachine;
 
@@ -6,19 +7,25 @@ public class CharacterSwitcher : MonoBehaviour
     [Header("Characters")]
     public GameObject arthur;
     public GameObject elliot;
+    public GameObject claire;
 
     [Header("Character Controllers")]
     public PlayerController arthurController;
     public PlayerController elliotController;
+    public PlayerController claireController;
 
+    [Header("Character Carry")]
     public PlayerCarry arthurCarry;
     public PlayerCarry elliotCarry;
+    public PlayerCarry claireCarry;
 
     [Header("Camera")]
     public CinemachineCamera followCamera;
     public Transform arthurCameraTarget;
     public Transform elliotCameraTarget;
+    public Transform claireCameraTarget;
 
+    [Header("Vehicle")]
     public VehicleInteraction vehicleInteraction;
 
     void Start()
@@ -29,64 +36,78 @@ public class CharacterSwitcher : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.F9))
-        {
             GantiKeArthur();
-        }
 
         if (Input.GetKeyDown(KeyCode.F10))
-        {
             GantiKeElliot();
-        }
+
+        if (Input.GetKeyDown(KeyCode.F11))
+            GantiKeClaire();
     }
 
     public void GantiKeArthur()
     {
-        AktifkanKarakter(true);
+        AktifkanKarakter(arthur);
     }
 
     public void GantiKeElliot()
     {
-        AktifkanKarakter(false);
+        AktifkanKarakter(elliot);
     }
 
-    void AktifkanKarakter(bool gunakanArthur)
+    public void GantiKeClaire()
     {
-        if (arthurController != null)
-            arthurController.enabled = gunakanArthur;
+        AktifkanKarakter(claire);
+    }
 
-        if (arthurCarry != null)
-            arthurCarry.enabled = gunakanArthur;
-
-        if (elliotController != null)
-            elliotController.enabled = !gunakanArthur;
-
-        if (elliotCarry != null)
-            elliotCarry.enabled = !gunakanArthur;
-
-        if (followCamera != null)
+    void AktifkanKarakter(GameObject karakter)
+    {
+        if (karakter == null)
         {
-            Transform target = gunakanArthur
-                ? arthurCameraTarget
-                : elliotCameraTarget;
-
-            if (target != null)
-            {
-                followCamera.Follow = target;
-                followCamera.LookAt = target;
-            }
+            Debug.LogWarning("Karakter belum diatur di CharacterSwitcher!");
+            return;
         }
 
-        if (vehicleInteraction != null)
+        AturKarakter(arthur, arthurController, arthurCarry, karakter);
+        AturKarakter(elliot, elliotController, elliotCarry, karakter);
+        AturKarakter(claire, claireController, claireCarry, karakter);
+
+        Transform target = null;
+
+        if (karakter == arthur)
+            target = arthurCameraTarget;
+        else if (karakter == elliot)
+            target = elliotCameraTarget;
+        else if (karakter == claire)
+            target = claireCameraTarget;
+
+        if (followCamera != null && target != null)
         {
-            vehicleInteraction.GantiPlayer(
-                gunakanArthur ? arthur : elliot
-            );
+            followCamera.Follow = target;
+            followCamera.LookAt = target;
         }
 
-        Debug.Log(
-            gunakanArthur
-                ? "Karakter aktif: Arthur"
-                : "Karakter aktif: Elliot"
-        );
+        if (vehicleInteraction != null && karakter != claire)
+            vehicleInteraction.GantiPlayer(karakter);
+
+        Debug.Log("Karakter aktif: " + karakter.name);
+    }
+
+    void AturKarakter(
+        GameObject objek,
+        PlayerController controller,
+        PlayerCarry carry,
+        GameObject karakterAktif)
+    {
+        bool aktif = objek == karakterAktif;
+
+        if (objek != null)
+            objek.SetActive(aktif);
+
+        if (controller != null)
+            controller.enabled = aktif;
+
+        if (carry != null)
+            carry.enabled = aktif;
     }
 }

@@ -5,6 +5,7 @@ public class PlayerCarry : MonoBehaviour
     public Transform carryPoint;
     public float carryRange = 2f;
     public ZonaEvakuasi zonaEvakuasi;
+    public MedicalManager medicalManager;
 
     private Victim korbanTerdekat;
     private Victim korbanDibawa;
@@ -22,9 +23,19 @@ public class PlayerCarry : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E))
         {
             if (korbanDibawa == null)
+            {
                 AmbilKorban();
+            }
             else
+            {
+                if (medicalManager != null &&
+                    medicalManager.CobaLetakkanKorban(this))
+                {
+                    return;
+                }
+
                 LepasKorban();
+            }
         }
     }
 
@@ -125,6 +136,35 @@ public class PlayerCarry : MonoBehaviour
         return victim;
     }
 
+    public Victim SerahkanKorbanKeKasur(Transform titikMedis)
+    {
+        if (korbanDibawa == null || titikMedis == null)
+            return null;
+
+        Victim victim = korbanDibawa;
+
+        victim.transform.SetParent(titikMedis);
+        victim.transform.localPosition = Vector3.zero;
+        victim.transform.localRotation = Quaternion.identity;
+        victim.sedangDibawa = false;
+
+        Rigidbody rb = victim.GetComponent<Rigidbody>();
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.isKinematic = true;
+        }
+
+        korbanDibawa = null;
+
+        if (animator != null)
+            animator.SetBool("IsCarrying", false);
+
+        return victim;
+    }
+
     void LepasKorban()
     {
         if (korbanDibawa == null)
@@ -152,6 +192,13 @@ public class PlayerCarry : MonoBehaviour
 
         korbanDibawa = null;
     }
+
+    
+    public bool SedangMembawaKorban()
+    {
+        return korbanDibawa != null;
+    }
+
 
     void OnDrawGizmosSelected()
     {

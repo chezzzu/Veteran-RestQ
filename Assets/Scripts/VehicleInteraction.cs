@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using Unity.Cinemachine;
 
@@ -20,6 +21,7 @@ public class VehicleInteraction : MonoBehaviour
     private PlayerController playerController;
     private CharacterController characterController;
     private Animator animator;
+    private PlayerCarry playerCarry;
 
     void Start()
     {
@@ -31,9 +33,13 @@ public class VehicleInteraction : MonoBehaviour
         if (playerNearby && Input.GetKeyDown(KeyCode.E))
         {
             if (insideVehicle)
+            {
                 ExitVehicle();
+            }
             else
+            {
                 EnterVehicle();
+            }
         }
 
         if (insideVehicle && player != null && seatPoint != null)
@@ -61,6 +67,7 @@ public class VehicleInteraction : MonoBehaviour
         playerController = null;
         characterController = null;
         animator = null;
+        playerCarry = null;
         playerCameraTarget = null;
 
         if (player == null)
@@ -68,6 +75,7 @@ public class VehicleInteraction : MonoBehaviour
 
         playerController = player.GetComponent<PlayerController>();
         characterController = player.GetComponent<CharacterController>();
+        playerCarry = player.GetComponent<PlayerCarry>();
         animator = player.GetComponentInChildren<Animator>();
 
         Transform[] semuaTransform =
@@ -96,6 +104,12 @@ public class VehicleInteraction : MonoBehaviour
     {
         if (player == null || seatPoint == null)
             return;
+
+        if (playerCarry != null && playerCarry.SedangMembawaKorban())
+        {
+            Debug.Log("Masukkan korban ke van terlebih dahulu.");
+            return;
+        }
 
         insideVehicle = true;
 
