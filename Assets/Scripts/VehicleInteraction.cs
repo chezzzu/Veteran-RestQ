@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Unity.Cinemachine;
 
@@ -15,6 +14,9 @@ public class VehicleInteraction : MonoBehaviour
     public GameObject player;
     public Transform playerCameraTarget;
 
+    [Header("Interaction UI")]
+    public InteractPromptUI interactPromptUI;
+
     private bool playerNearby;
     private bool insideVehicle;
 
@@ -30,16 +32,14 @@ public class VehicleInteraction : MonoBehaviour
 
     void Update()
     {
+        PerbaruiPrompt();
+
         if (playerNearby && Input.GetKeyDown(KeyCode.E))
         {
             if (insideVehicle)
-            {
                 ExitVehicle();
-            }
             else
-            {
                 EnterVehicle();
-            }
         }
 
         if (insideVehicle && player != null && seatPoint != null)
@@ -51,11 +51,52 @@ public class VehicleInteraction : MonoBehaviour
         }
     }
 
+   
+    void PerbaruiPrompt()
+    {
+        if (interactPromptUI == null)
+            return;
+
+        if (insideVehicle)
+        {
+            interactPromptUI.ShowPrompt(
+                this,
+                "Keluar dari Van",
+                "E",
+                10
+            );
+
+            return;
+        }
+
+        if (playerNearby)
+        {
+            if (playerCarry != null && playerCarry.SedangMembawaKorban())
+            {
+                interactPromptUI.HidePrompt(this);
+                return;
+            }
+
+            interactPromptUI.ShowPrompt(
+                this,
+                "Masuk ke Van",
+                "E",
+                10
+            );
+
+            return;
+        }
+
+        interactPromptUI.HidePrompt(this);
+    }
+
+
     public void GantiPlayer(GameObject karakterBaru)
     {
         if (insideVehicle)
             ExitVehicle();
 
+        SembunyikanPrompt();
         playerNearby = false;
         SetPlayer(karakterBaru);
     }
@@ -112,6 +153,7 @@ public class VehicleInteraction : MonoBehaviour
         }
 
         insideVehicle = true;
+        SembunyikanPrompt();
 
         if (playerController != null)
             playerController.enabled = false;
@@ -197,6 +239,18 @@ public class VehicleInteraction : MonoBehaviour
             other.transform.IsChildOf(player.transform))
         {
             playerNearby = false;
+            SembunyikanPrompt();
         }
+    }
+
+    void SembunyikanPrompt()
+    {
+        if (interactPromptUI != null)
+            interactPromptUI.HidePrompt(this);
+    }
+
+    void OnDisable()
+    {
+        SembunyikanPrompt();
     }
 }

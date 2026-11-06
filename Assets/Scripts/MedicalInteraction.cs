@@ -15,6 +15,7 @@ public class MedicalInteraction : MonoBehaviour
 
     [Header("Interaction")]
     public float jarakInteraksi = 10f;
+    public InteractPromptUI interactPromptUI;
 
     [Header("Medical Camera")]
     public CinemachineCamera medicalCamera;
@@ -40,13 +41,17 @@ public class MedicalInteraction : MonoBehaviour
             medicalManager == null ||
             claire == null ||
             titikMedis == null ||
-            missionManager.currentPhase != MissionManager.MissionPhase.Medical)
+            missionManager.currentPhase != MissionManager.MissionPhase.Medical ||
+            !medicalManager.korbanSiapDirawat)
         {
+            SembunyikanPrompt();
             return;
         }
 
         if (modeMedisAktif)
         {
+            SembunyikanPrompt();
+
             if (Input.GetKeyDown(KeyCode.Escape))
                 AkhiriModeMedis();
 
@@ -58,26 +63,50 @@ public class MedicalInteraction : MonoBehaviour
             titikMedis.position
         ) <= jarakInteraksi;
 
-        if (dekat && Input.GetKeyDown(KeyCode.E))
+        if (dekat)
         {
-            modeMedisAktif = true;
+            if (interactPromptUI != null)
+            {
+                interactPromptUI.ShowPrompt(
+                    this,
+                    "Mulai Perawatan",
+                    "E",
+                    20
+                );
+            }
 
-            if (claireController != null)
-                claireController.enabled = false;
-
-            if (claireCarry != null)
-                claireCarry.enabled = false;
-
-            medicalManager.MulaiModeMedis();
-
-            if (medicalCamera != null)
-                medicalCamera.Priority = 30;
-
-            if (medicalToolsAnchor != null)
-                medicalToolsAnchor.SetActive(true);
-
-            Debug.Log("Mode medis aktif. Gerakan Claire dikunci.");
+            if (Input.GetKeyDown(KeyCode.E))
+                MulaiModeMedis();
         }
+        else
+        {
+            SembunyikanPrompt();
+        }
+    }
+
+    void MulaiModeMedis()
+    {
+        if (modeMedisAktif)
+            return;
+
+        modeMedisAktif = true;
+        SembunyikanPrompt();
+
+        if (claireController != null)
+            claireController.enabled = false;
+
+        if (claireCarry != null)
+            claireCarry.enabled = false;
+
+        medicalManager.MulaiModeMedis();
+
+        if (medicalCamera != null)
+            medicalCamera.Priority = 30;
+
+        if (medicalToolsAnchor != null)
+            medicalToolsAnchor.SetActive(true);
+
+        Debug.Log("Mode medis aktif. Gerakan Claire dikunci.");
     }
 
     public void AkhiriModeMedis()
@@ -99,6 +128,19 @@ public class MedicalInteraction : MonoBehaviour
         if (medicalToolsAnchor != null)
             medicalToolsAnchor.SetActive(false);
 
+        SembunyikanPrompt();
+
         Debug.Log("Kembali dari mode medis.");
+    }
+
+    void SembunyikanPrompt()
+    {
+        if (interactPromptUI != null)
+            interactPromptUI.HidePrompt(this);
+    }
+
+    void OnDisable()
+    {
+        SembunyikanPrompt();
     }
 }

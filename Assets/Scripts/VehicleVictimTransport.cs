@@ -2,25 +2,36 @@ using UnityEngine;
 
 public class VehicleVictimTransport : MonoBehaviour
 {
+    [Header("Vehicle")]
     public Transform titikMuatKorban;
     public float jarakInteraksi = 2f;
-    public MissionManager missionManager;
-    public PlayerCarry playerCarry;
     public ZonaPenurunan zonaPenurunan;
+
+    [Header("Mission")]
+    public MissionManager missionManager;
+
+    [Header("Player")]
+    public PlayerCarry playerCarry;
+
+    [Header("UI")]
+    public InteractPromptUI interactPromptUI;
 
     private Victim korban;
     private bool korbanSudahDimuat;
 
     void Update()
     {
-        if (missionManager == null || playerCarry == null)
+        if (missionManager == null ||
+            playerCarry == null ||
+            missionManager.currentPhase != MissionManager.MissionPhase.Transport)
+        {
+            SembunyikanPrompt();
             return;
+        }
 
-        if (missionManager.currentPhase !=
-            MissionManager.MissionPhase.Transport)
-            return;
+        PerbaruiPrompt();
 
-        if (Input.GetKeyDown(KeyCode.F))
+        if (Input.GetKeyDown(KeyCode.F) && ElliotDiBelakangVan())
         {
             if (korbanSudahDimuat)
                 CobaKeluarkanKorban();
@@ -29,9 +40,61 @@ public class VehicleVictimTransport : MonoBehaviour
         }
     }
 
+    
+    void PerbaruiPrompt()
+    {
+        if (interactPromptUI == null)
+            return;
+
+        if (!ElliotDiBelakangVan())
+        {
+            SembunyikanPrompt();
+            return;
+        }
+
+        if (korbanSudahDimuat)
+        {
+            if (zonaPenurunan != null && zonaPenurunan.VanDiZona())
+            {
+                interactPromptUI.ShowPrompt(
+                    this,
+                    "Keluarkan Korban dari Van",
+                    "F",
+                    30
+                );
+            }
+            else
+            {
+                interactPromptUI.ShowPrompt(
+                    this,
+                    "Bawa Van ke Zona Penurunan",
+                    "F",
+                    30
+                );
+            }
+
+            return;
+        }
+
+        if (playerCarry.SedangMembawaKorban())
+        {
+            interactPromptUI.ShowPrompt(
+                this,
+                "Masukkan Korban ke Van",
+                "F",
+                30
+            );
+        }
+        else
+        {
+            SembunyikanPrompt();
+        }
+    }
+
+
     bool ElliotDiBelakangVan()
     {
-        if (titikMuatKorban == null)
+        if (titikMuatKorban == null || playerCarry == null)
             return false;
 
         return Vector3.Distance(
@@ -48,16 +111,13 @@ public class VehicleVictimTransport : MonoBehaviour
         Victim victim = playerCarry.AmbilKorbanUntukVan();
 
         if (victim == null)
-        {
-            Debug.Log("Elliot belum membawa korban!");
             return;
-        }
 
         korban = victim;
         korbanSudahDimuat = true;
         korban.gameObject.SetActive(false);
 
-        Debug.Log("Korban berhasil dimuat ke van!");
+        Debug.Log("Korban berhasil dimuat ke van.");
     }
 
     void CobaKeluarkanKorban()
@@ -67,13 +127,13 @@ public class VehicleVictimTransport : MonoBehaviour
 
         if (zonaPenurunan == null || !zonaPenurunan.VanDiZona())
         {
-            Debug.Log("Van belum berada di ZonaPenurunan!");
+            Debug.Log("Van belum berada di ZonaPenurunan.");
             return;
         }
 
         if (!ElliotDiBelakangVan())
         {
-            Debug.Log("Elliot harus berdiri di belakang van!");
+            Debug.Log("Elliot harus berdiri di belakang van.");
             return;
         }
 
@@ -82,8 +142,19 @@ public class VehicleVictimTransport : MonoBehaviour
             korban = null;
             korbanSudahDimuat = false;
 
-            Debug.Log("Korban berhasil dikeluarkan dan digendong Elliot!");
+            Debug.Log("Korban berhasil dikeluarkan dari van.");
         }
+    }
+
+    void SembunyikanPrompt()
+    {
+        if (interactPromptUI != null)
+            interactPromptUI.HidePrompt(this);
+    }
+
+    void OnDisable()
+    {
+        SembunyikanPrompt();
     }
 
     void OnDrawGizmosSelected()

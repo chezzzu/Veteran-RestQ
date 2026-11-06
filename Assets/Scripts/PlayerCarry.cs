@@ -1,11 +1,16 @@
+
 using UnityEngine;
 
 public class PlayerCarry : MonoBehaviour
 {
+    [Header("Carry")]
     public Transform carryPoint;
     public float carryRange = 2f;
     public ZonaEvakuasi zonaEvakuasi;
     public MedicalManager medicalManager;
+
+    [Header("Interaction UI")]
+    public InteractPromptUI interactPromptUI;
 
     private Victim korbanTerdekat;
     private Victim korbanDibawa;
@@ -19,6 +24,7 @@ public class PlayerCarry : MonoBehaviour
     void Update()
     {
         CariKorban();
+        UpdatePrompt();
 
         if (Input.GetKeyDown(KeyCode.E))
         {
@@ -69,12 +75,94 @@ public class PlayerCarry : MonoBehaviour
         }
     }
 
+    void UpdatePrompt()
+    {
+        if (interactPromptUI == null)
+            return;
+
+        MissionManager mission = medicalManager != null
+            ? medicalManager.missionManager
+            : null;
+
+        bool faseTransport = mission != null &&
+            mission.currentPhase == MissionManager.MissionPhase.Transport;
+
+        if (korbanDibawa != null)
+        {
+            if (faseTransport &&
+                medicalManager != null &&
+                medicalManager.titikKorbanMedis != null &&
+                Vector3.Distance(
+                    transform.position,
+                    medicalManager.titikKorbanMedis.position
+                ) <= medicalManager.jarakInteraksi)
+            {
+                interactPromptUI.ShowPrompt(
+                    this,
+                    "Letakkan Korban di Kasur",
+                    "E",
+                    20
+                );
+
+                return;
+            }
+
+            if (!faseTransport &&
+                zonaEvakuasi != null &&
+                zonaEvakuasi.isActiveAndEnabled)
+            {
+                Collider zonaCollider = zonaEvakuasi.GetComponent<Collider>();
+
+                if (zonaCollider != null &&
+                    zonaCollider.bounds.Contains(transform.position))
+                {
+                    interactPromptUI.ShowPrompt(
+                        this,
+                        "Letakkan Korban",
+                        "E",
+                        15
+                    );
+
+                    return;
+                }
+            }
+
+            interactPromptUI.HidePrompt(this);
+            return;
+        }
+
+        if (korbanTerdekat != null)
+        {
+            interactPromptUI.ShowPrompt(
+                this,
+                "Angkat Korban",
+                "E",
+                5
+            );
+        }
+        else
+        {
+            interactPromptUI.HidePrompt(this);
+        }
+    }
+
     void AmbilKorban()
     {
         if (korbanTerdekat == null || carryPoint == null)
             return;
 
         PasangKorban(korbanTerdekat);
+    }
+
+    void AturColliderKorban(Victim victim, bool aktif)
+    {
+        Collider[] colliders =
+            victim.GetComponentsInChildren<Collider>(true);
+
+        foreach (Collider col in colliders)
+        {
+            col.enabled = aktif;
+        }
     }
 
     void PasangKorban(Victim victim)
@@ -91,6 +179,8 @@ public class PlayerCarry : MonoBehaviour
             rb.isKinematic = true;
         }
 
+        AturColliderKorban(victim, false);
+
         korbanDibawa.gameObject.SetActive(true);
         korbanDibawa.transform.SetParent(carryPoint);
         korbanDibawa.transform.localPosition = Vector3.zero;
@@ -98,6 +188,9 @@ public class PlayerCarry : MonoBehaviour
 
         if (animator != null)
             animator.SetBool("IsCarrying", true);
+
+        if (interactPromptUI != null)
+            interactPromptUI.HidePrompt(this);
     }
 
     public bool TerimaKorbanDariVan(Victim victim)
@@ -136,7 +229,7 @@ public class PlayerCarry : MonoBehaviour
         return victim;
     }
 
-    public Victim SerahkanKorbanKeKasur(Transform titikMedis)
+        public Victim SerahkanKorbanKeKasur(Transform titikMedis)
     {
         if (korbanDibawa == null || titikMedis == null)
             return null;
@@ -156,6 +249,8 @@ public class PlayerCarry : MonoBehaviour
             rb.angularVelocity = Vector3.zero;
             rb.isKinematic = true;
         }
+
+        AturColliderKorban(victim, true);
 
         korbanDibawa = null;
 
@@ -184,6 +279,8 @@ public class PlayerCarry : MonoBehaviour
             rb.angularVelocity = Vector3.zero;
         }
 
+        AturColliderKorban(victim, true);
+
         if (animator != null)
             animator.SetBool("IsCarrying", false);
 
@@ -193,12 +290,16 @@ public class PlayerCarry : MonoBehaviour
         korbanDibawa = null;
     }
 
-    
     public bool SedangMembawaKorban()
     {
         return korbanDibawa != null;
     }
 
+    void OnDisable()
+    {
+        if (interactPromptUI != null)
+            interactPromptUI.HidePrompt(this);
+    }
 
     void OnDrawGizmosSelected()
     {
