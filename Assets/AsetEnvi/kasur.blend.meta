@@ -3,7 +3,12 @@ guid: 1ca11e36dc593944c9c4e3b39f33746e
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Patient_bed_1_1001
+    second: {fileID: 2100000, guid: f18751256a47d52468d0e15a8dee777e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
