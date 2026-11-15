@@ -24,10 +24,17 @@ public class PlayerController : MonoBehaviour
         mainCamera = Camera.main;
     }
 
+    public bool canMove = true;
+
     void Update()
     {
-        if (controller == null || !controller.enabled)
+        if (!canMove || controller == null || !controller.enabled)
+        {
+            if (animator != null)
+                animator.SetFloat("Speed", 0f);
+
             return;
+        }
 
         Move();
     }

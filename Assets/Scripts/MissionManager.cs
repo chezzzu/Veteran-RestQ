@@ -25,6 +25,7 @@ public class MissionManager : MonoBehaviour
     public MedicalManager medicalManager;
     public Transform korban;
     public Transform titikKorbanMedis;
+    public CharacterSwitchTransition characterSwitchTransition;
 
     [Header("Testing")]
     public bool enableTestingShortcuts = true;
@@ -60,6 +61,7 @@ public class MissionManager : MonoBehaviour
         if (currentPhase != MissionPhase.Rescue)
             return;
 
+        characterSwitchTransition.SwitchToElliot();
         MulaiFase(MissionPhase.Transport);
     }
 
@@ -68,6 +70,7 @@ public class MissionManager : MonoBehaviour
         if (currentPhase != MissionPhase.Transport)
             return;
 
+        characterSwitchTransition.SwitchToClaire();
         MulaiFase(MissionPhase.Medical);
     }
 
@@ -102,6 +105,9 @@ public class MissionManager : MonoBehaviour
 
             case MissionPhase.Complete:
                 Debug.Log("Misi Selesai!");
+
+                StageProgress.UnlockNextStage(1);
+
                 onMissionCompleted?.Invoke();
                 break;
         }
