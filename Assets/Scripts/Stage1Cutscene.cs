@@ -10,7 +10,6 @@ public class Stage1Cutscene : MonoBehaviour
     public GameObject characterRevealPanel;
 
     public CanvasGroup characterRevealCanvasGroup;
-
     public RectTransform characterRevealRect;
 
     public float narrativeDuration = 5f;
@@ -34,7 +33,7 @@ public class Stage1Cutscene : MonoBehaviour
 
     IEnumerator PlayCutscene()
     {
-        yield return new WaitForSecondsRealtime(narrativeDuration);
+        yield return WaitForGameTime(narrativeDuration);
 
         characterRevealPanel.SetActive(true);
         characterRevealCanvasGroup.alpha = 1f;
@@ -50,7 +49,7 @@ public class Stage1Cutscene : MonoBehaviour
 
         cutscenePanel.SetActive(false);
 
-        yield return new WaitForSecondsRealtime(revealDuration);
+        yield return WaitForGameTime(revealDuration);
 
         yield return Slide(
             characterRevealRect,
@@ -60,8 +59,21 @@ public class Stage1Cutscene : MonoBehaviour
 
         characterRevealPanel.SetActive(false);
 
-        Time.timeScale = 1f;
         playerController.canMove = true;
+        Time.timeScale = 1f;
+    }
+
+    IEnumerator WaitForGameTime(float duration)
+    {
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            if (Time.timeScale > 0f)
+                elapsed += Time.unscaledDeltaTime;
+
+            yield return null;
+        }
     }
 
     IEnumerator Slide(RectTransform target, Vector2 start, Vector2 end)
@@ -70,12 +82,15 @@ public class Stage1Cutscene : MonoBehaviour
 
         while (elapsed < slideDuration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            if (Time.timeScale > 0f)
+            {
+                elapsed += Time.unscaledDeltaTime;
 
-            float t = Mathf.Clamp01(elapsed / slideDuration);
-            t = Mathf.SmoothStep(0f, 1f, t);
+                float t = Mathf.Clamp01(elapsed / slideDuration);
+                t = Mathf.SmoothStep(0f, 1f, t);
 
-            target.anchoredPosition = Vector2.Lerp(start, end, t);
+                target.anchoredPosition = Vector2.Lerp(start, end, t);
+            }
 
             yield return null;
         }

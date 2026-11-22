@@ -1,9 +1,11 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PauseManager : MonoBehaviour
 {
     public GameObject pausePanel;
+    public GameObject settingsPanel;
     public GameObject missionCompletePanel;
 
     private bool isPaused = false;
@@ -12,6 +14,7 @@ public class PauseManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         pausePanel.SetActive(false);
+        settingsPanel.SetActive(false);
     }
 
     void Update()
@@ -19,6 +22,9 @@ public class PauseManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (missionCompletePanel != null && missionCompletePanel.activeInHierarchy)
+                return;
+
+            if (settingsPanel != null && settingsPanel.activeInHierarchy)
                 return;
 
             if (isPaused)
@@ -33,6 +39,9 @@ public class PauseManager : MonoBehaviour
         pausePanel.SetActive(true);
         Time.timeScale = 0f;
         isPaused = true;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PauseBGM();
     }
 
     public void ResumeGame()
@@ -40,6 +49,9 @@ public class PauseManager : MonoBehaviour
         pausePanel.SetActive(false);
         Time.timeScale = 1f;
         isPaused = false;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ResumeBGM();
     }
 
     public void RestartGame()

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class ZonaEvakuasi : MonoBehaviour
@@ -24,10 +25,9 @@ public class ZonaEvakuasi : MonoBehaviour
 
         if (zonaCollider.bounds.Intersects(korbanCollider.bounds))
         {
-            victim.sudahDievakuasi = true;
             rescueSelesai = true;
 
-            Debug.Log("Korban berhasil dievakuasi!");
+            Debug.Log("Tahap rescue berhasil diselesaikan!");
 
             if (missionManager != null)
                 missionManager.SelesaikanRescue();

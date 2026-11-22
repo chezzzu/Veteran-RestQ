@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -19,6 +20,9 @@ public class MissionCompleteUI : MonoBehaviour
             missionCompletePanel.SetActive(true);
 
         Time.timeScale = 0f;
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayStageCompleteBGM();
     }
 
     public void ReplayStage()

@@ -59,7 +59,9 @@ public class PlayerCarry : MonoBehaviour
         {
             Victim victim = col.GetComponentInParent<Victim>();
 
-            if (victim != null && !victim.sedangDibawa)
+            if (victim != null &&
+                !victim.sedangDibawa &&
+                !victim.sudahDievakuasi)
             {
                 float jarak = Vector3.Distance(
                     transform.position,
@@ -167,6 +169,9 @@ public class PlayerCarry : MonoBehaviour
 
     void PasangKorban(Victim victim)
     {
+        if (victim == null || victim.sudahDievakuasi)
+            return;
+
         korbanDibawa = victim;
         korbanDibawa.sedangDibawa = true;
 
@@ -182,6 +187,8 @@ public class PlayerCarry : MonoBehaviour
         AturColliderKorban(victim, false);
 
         korbanDibawa.gameObject.SetActive(true);
+        korbanDibawa.SetCarried(true);
+
         korbanDibawa.transform.SetParent(carryPoint);
         korbanDibawa.transform.localPosition = Vector3.zero;
         korbanDibawa.transform.localRotation = Quaternion.identity;
@@ -195,7 +202,10 @@ public class PlayerCarry : MonoBehaviour
 
     public bool TerimaKorbanDariVan(Victim victim)
     {
-        if (victim == null || korbanDibawa != null || carryPoint == null)
+        if (victim == null ||
+            victim.sudahDievakuasi ||
+            korbanDibawa != null ||
+            carryPoint == null)
             return false;
 
         PasangKorban(victim);
@@ -211,6 +221,7 @@ public class PlayerCarry : MonoBehaviour
 
         victim.transform.SetParent(null);
         victim.sedangDibawa = false;
+        victim.SetCarried(false);
 
         Rigidbody rb = victim.GetComponent<Rigidbody>();
 
@@ -229,7 +240,7 @@ public class PlayerCarry : MonoBehaviour
         return victim;
     }
 
-        public Victim SerahkanKorbanKeKasur(Transform titikMedis)
+    public Victim SerahkanKorbanKeKasur(Transform titikMedis)
     {
         if (korbanDibawa == null || titikMedis == null)
             return null;
@@ -239,7 +250,8 @@ public class PlayerCarry : MonoBehaviour
         victim.transform.SetParent(titikMedis);
         victim.transform.localPosition = Vector3.zero;
         victim.transform.localRotation = Quaternion.identity;
-        victim.sedangDibawa = false;
+
+        victim.SetOnBed();
 
         Rigidbody rb = victim.GetComponent<Rigidbody>();
 
@@ -269,6 +281,7 @@ public class PlayerCarry : MonoBehaviour
 
         victim.transform.SetParent(null);
         victim.sedangDibawa = false;
+        victim.SetCarried(false);
 
         Rigidbody rb = victim.GetComponent<Rigidbody>();
 
