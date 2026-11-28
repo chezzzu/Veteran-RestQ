@@ -1,7 +1,9 @@
+
 using UnityEngine;
 
 public class VehicleController : MonoBehaviour
 {
+    [Header("Wheels")]
     public WheelCollider frontLeftWheel;
     public WheelCollider frontRightWheel;
     public WheelCollider rearLeftWheel;
@@ -12,11 +14,15 @@ public class VehicleController : MonoBehaviour
     public Transform rearLeftMesh;
     public Transform rearRightMesh;
 
+    [Header("Vehicle Settings")]
     public float acceleration = 18f;
     public float maxSpeed = 18f;
     public float reverseSpeed = 8f;
     public float turnSpeed = 80f;
     public float centerOfMassHeight = -0.5f;
+
+    [Header("Engine SFX")]
+    public AudioSource engineAudioSource;
 
     private Rigidbody rb;
     private bool canDrive;
@@ -115,10 +121,24 @@ public class VehicleController : MonoBehaviour
         wheelMesh.SetPositionAndRotation(position, rotation);
     }
 
-
     public void SetDriving(bool driving)
     {
         canDrive = driving;
+
+        if (AudioManager.Instance != null && engineAudioSource != null)
+        {
+            if (driving)
+            {
+                AudioManager.Instance.PlayLoopSFX(
+                    engineAudioSource,
+                    AudioManager.Instance.carEngineSFX
+                );
+            }
+            else
+            {
+                AudioManager.Instance.StopLoopSFX(engineAudioSource);
+            }
+        }
 
         if (!driving)
         {
@@ -158,7 +178,6 @@ public class VehicleController : MonoBehaviour
                 rearRightWheel.brakeTorque = 0f;
         }
     }
-
 
     public void FlipVehicle()
     {

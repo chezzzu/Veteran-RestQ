@@ -80,6 +80,7 @@ public class MedicalToolDrag : MonoBehaviour
             if (mengenaiKorban &&
                 medicalManager.ProsesTindakanMedis((int)jenisAlat))
             {
+
                 gameObject.SetActive(false);
                 return;
             }
@@ -89,6 +90,33 @@ public class MedicalToolDrag : MonoBehaviour
 
             transform.localPosition = posisiAwal;
             transform.localRotation = rotasiAwal;
+        }
+    }
+
+    void PlayMedicalSFX()
+    {
+        if (AudioManager.Instance == null)
+            return;
+
+        switch (jenisAlat)
+        {
+            case JenisAlat.Alkohol:
+                AudioManager.Instance.PlaySFX(
+                    AudioManager.Instance.alcoholSFX
+                );
+                break;
+
+            case JenisAlat.KainKasa:
+                AudioManager.Instance.PlaySFX(
+                    AudioManager.Instance.gauzeSFX
+                );
+                break;
+
+            case JenisAlat.Bandage:
+                AudioManager.Instance.PlaySFX(
+                    AudioManager.Instance.bandageSFX
+                );
+                break;
         }
     }
 }

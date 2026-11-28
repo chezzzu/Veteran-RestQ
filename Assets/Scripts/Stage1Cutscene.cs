@@ -36,6 +36,10 @@ public class Stage1Cutscene : MonoBehaviour
         yield return WaitForGameTime(narrativeDuration);
 
         characterRevealPanel.SetActive(true);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayCharacterSwitchSFX();
+
         characterRevealCanvasGroup.alpha = 1f;
 
         characterRevealRect.anchoredPosition =

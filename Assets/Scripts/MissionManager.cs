@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -11,8 +12,18 @@ public class MissionManager : MonoBehaviour
         Complete
     }
 
+    public enum TransportStep
+    {
+        PickupVictim,
+        DeliverVictim
+    }
+
     [Header("Mission")]
     public MissionPhase currentPhase = MissionPhase.Rescue;
+    public TransportStep currentTransportStep = TransportStep.PickupVictim;
+
+    [Header("Stage Settings")]
+    public int currentStageID = 1;
 
     [Header("Mission Events")]
     public UnityEvent onRescueStarted;
@@ -61,8 +72,23 @@ public class MissionManager : MonoBehaviour
         if (currentPhase != MissionPhase.Rescue)
             return;
 
-        characterSwitchTransition.SwitchToElliot();
+        if (characterSwitchTransition != null)
+            characterSwitchTransition.SwitchToElliot();
+
         MulaiFase(MissionPhase.Transport);
+    }
+
+    public void SelesaikanMuatKorban()
+    {
+        if (currentPhase != MissionPhase.Transport)
+            return;
+
+        if (currentTransportStep != TransportStep.PickupVictim)
+            return;
+
+        currentTransportStep = TransportStep.DeliverVictim;
+
+        Debug.Log("Objective Transport: Antarkan korban ke Pos Medis.");
     }
 
     public void SelesaikanTransport()
@@ -70,7 +96,12 @@ public class MissionManager : MonoBehaviour
         if (currentPhase != MissionPhase.Transport)
             return;
 
-        characterSwitchTransition.SwitchToClaire();
+        if (currentTransportStep != TransportStep.DeliverVictim)
+            return;
+
+        if (characterSwitchTransition != null)
+            characterSwitchTransition.SwitchToClaire();
+
         MulaiFase(MissionPhase.Medical);
     }
 
@@ -94,6 +125,7 @@ public class MissionManager : MonoBehaviour
                 break;
 
             case MissionPhase.Transport:
+                currentTransportStep = TransportStep.PickupVictim;
                 Debug.Log("Fase Misi: Transport");
                 onTransportStarted?.Invoke();
                 break;
@@ -104,9 +136,9 @@ public class MissionManager : MonoBehaviour
                 break;
 
             case MissionPhase.Complete:
-                Debug.Log("Misi Selesai!");
+                Debug.Log("Misi Stage " + currentStageID + " Selesai!");
 
-                StageProgress.UnlockNextStage(1);
+                StageProgress.UnlockNextStage(currentStageID);
 
                 onMissionCompleted?.Invoke();
                 break;

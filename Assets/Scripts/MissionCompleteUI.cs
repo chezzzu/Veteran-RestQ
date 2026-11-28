@@ -17,7 +17,12 @@ public class MissionCompleteUI : MonoBehaviour
     public void TampilkanMissionComplete()
     {
         if (missionCompletePanel != null)
+        {
             missionCompletePanel.SetActive(true);
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayStageCompleteSFX();
+        }
 
         Time.timeScale = 0f;
 

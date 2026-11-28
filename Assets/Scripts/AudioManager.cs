@@ -1,4 +1,4 @@
-
+using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,13 +14,29 @@ public class AudioManager : MonoBehaviour
     public AudioClip gameplayBGM;
     public AudioClip stageCompleteBGM;
 
+    [Header("SFX Clips")]
+    public AudioClip uiClickSFX;
+    public AudioClip characterSwitchSFX;
+    public AudioClip stageCompleteSFX;
+    public AudioClip pauseSFX;
+
     [Header("Fade Settings")]
     public float fadeInDuration = 5f;
     public float fadeOutDuration = 1.5f;
 
+    [Header("Gameplay SFX")]
+    public AudioClip footstepsSFX;
+    public AudioClip carEngineSFX;
+    public AudioClip victimCarrySFX;
+    public AudioClip alcoholSFX;
+    public AudioClip gauzeSFX;
+    public AudioClip bandageSFX;
+
     [Range(0f, 1f)] public float masterVolume = 1f;
     [Range(0f, 1f)] public float bgmVolume = 0.5f;
     [Range(0f, 1f)] public float sfxVolume = 1f;
+    
+    private List<AudioSource> loopSfxSources = new List<AudioSource>();
 
     private Coroutine musicCoroutine;
 
@@ -183,7 +199,8 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySFX(AudioClip clip)
     {
-        if (clip == null) return;
+        if (clip == null || sfxSource == null)
+            return;
 
         sfxSource.PlayOneShot(clip, sfxVolume);
     }
@@ -194,6 +211,17 @@ public class AudioManager : MonoBehaviour
             musicSource.volume = bgmVolume * masterVolume;
 
         sfxSource.volume = masterVolume;
+
+        for (int i = loopSfxSources.Count - 1; i >= 0; i--)
+        {
+            if (loopSfxSources[i] == null)
+            {
+                loopSfxSources.RemoveAt(i);
+                continue;
+            }
+
+            loopSfxSources[i].volume = masterVolume * sfxVolume;
+        }
     }
 
     public void SetMasterVolume(float value)
@@ -220,26 +248,71 @@ public class AudioManager : MonoBehaviour
     }
 
     public void ChangeMasterVolume(float value)
-{
-    Debug.Log("Master: " + value);
+    {
+        Debug.Log("Master: " + value);
 
-    if (AudioManager.Instance != null)
-        AudioManager.Instance.SetMasterVolume(value);
-}
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetMasterVolume(value);
+    }
 
-public void ChangeBGMVolume(float value)
-{
-    Debug.Log("BGM: " + value);
+    public void ChangeBGMVolume(float value)
+    {
+        Debug.Log("BGM: " + value);
 
-    if (AudioManager.Instance != null)
-        AudioManager.Instance.SetBGMVolume(value);
-}
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetBGMVolume(value);
+    }
 
-public void ChangeSFXVolume(float value)
-{
-    Debug.Log("SFX: " + value);
+    public void ChangeSFXVolume(float value)
+    {
+        Debug.Log("SFX: " + value);
 
-    if (AudioManager.Instance != null)
-        AudioManager.Instance.SetSFXVolume(value);
-}
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.SetSFXVolume(value);
+    }
+
+    public void PlayUIClickSFX()
+    {
+        PlaySFX(uiClickSFX);
+    }
+
+    public void PlayCharacterSwitchSFX()
+    {
+        PlaySFX(characterSwitchSFX);
+    }
+
+    public void PlayStageCompleteSFX()
+    {
+        PlaySFX(stageCompleteSFX);
+    }
+
+    public void PlayPauseSFX()
+    {
+        PlaySFX(pauseSFX);
+    }
+
+    public void PlayLoopSFX(AudioSource source, AudioClip clip)
+    {
+        if (source == null || clip == null)
+            return;
+
+        if (!loopSfxSources.Contains(source))
+            loopSfxSources.Add(source);
+
+        source.playOnAwake = false;
+        source.loop = true;
+        source.volume = masterVolume * sfxVolume;
+
+        if (source.clip != clip)
+            source.clip = clip;
+
+        if (!source.isPlaying)
+            source.Play();
+    }
+
+    public void StopLoopSFX(AudioSource source)
+    {
+        if (source != null && source.isPlaying)
+            source.Stop();
+    }
 }

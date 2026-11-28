@@ -37,11 +37,15 @@ public class PauseManager : MonoBehaviour
     public void PauseGame()
     {
         pausePanel.SetActive(true);
-        Time.timeScale = 0f;
         isPaused = true;
 
         if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayPauseSFX();
             AudioManager.Instance.PauseBGM();
+        }
+
+        Time.timeScale = 0f;
     }
 
     public void ResumeGame()

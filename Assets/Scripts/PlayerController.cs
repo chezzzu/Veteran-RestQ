@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -12,10 +13,15 @@ public class PlayerController : MonoBehaviour
     [Header("Gravity")]
     [SerializeField] float gravity = -9.81f;
 
+    [Header("Footstep SFX")]
+    public AudioSource footstepsSource;
+
     CharacterController controller;
     Animator animator;
     Vector3 velocity;
     Camera mainCamera;
+
+    public bool canMove = true;
 
     void Awake()
     {
@@ -24,8 +30,6 @@ public class PlayerController : MonoBehaviour
         mainCamera = Camera.main;
     }
 
-    public bool canMove = true;
-
     void Update()
     {
         if (!canMove || controller == null || !controller.enabled)
@@ -33,6 +37,7 @@ public class PlayerController : MonoBehaviour
             if (animator != null)
                 animator.SetFloat("Speed", 0f);
 
+            StopFootsteps();
             return;
         }
 
@@ -75,6 +80,8 @@ public class PlayerController : MonoBehaviour
 
         controller.Move(finalMovement * Time.deltaTime);
 
+        UpdateFootsteps();
+
         if (movement.sqrMagnitude > 0.01f)
         {
             Quaternion targetRotation = Quaternion.LookRotation(movement);
@@ -90,12 +97,43 @@ public class PlayerController : MonoBehaviour
             animator.SetFloat("Speed", movement.magnitude);
     }
 
+    void UpdateFootsteps()
+    {
+        if (footstepsSource == null || AudioManager.Instance == null)
+            return;
+
+        Vector3 horizontalVelocity = controller.velocity;
+        horizontalVelocity.y = 0f;
+
+        bool sedangBerjalan =
+            controller.isGrounded &&
+            horizontalVelocity.sqrMagnitude > 0.04f;
+
+        if (sedangBerjalan)
+        {
+            AudioManager.Instance.PlayLoopSFX(
+                footstepsSource,
+                AudioManager.Instance.footstepsSFX
+            );
+        }
+        else
+        {
+            StopFootsteps();
+        }
+    }
+
+    void StopFootsteps()
+    {
+        if (footstepsSource != null && AudioManager.Instance != null)
+            AudioManager.Instance.StopLoopSFX(footstepsSource);
+    }
+
     void OnDisable()
     {
+        StopFootsteps();
+
         if (animator != null)
-        {
             animator.SetFloat("Speed", 0f);
-        }
 
         velocity = Vector3.zero;
     }

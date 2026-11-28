@@ -110,4 +110,21 @@ public class CharacterSwitcher : MonoBehaviour
         if (carry != null)
             carry.enabled = aktif;
     }
+
+    public Transform ActiveCharacter
+    {
+        get
+        {
+            if (arthur != null && arthur.activeSelf)
+                return arthur.transform;
+
+            if (elliot != null && elliot.activeSelf)
+                return elliot.transform;
+
+            if (claire != null && claire.activeSelf)
+                return claire.transform;
+
+            return null;
+        }
+    }
 }

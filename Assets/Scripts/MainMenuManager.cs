@@ -37,6 +37,12 @@ public class MainMenuManager : MonoBehaviour
         SceneManager.LoadScene("MainMenu");
     }
 
+    public void BackFromStageSelection()
+    {
+        stageSelectionPanel.SetActive(false);
+        mainMenuPanel.SetActive(true);
+    }
+
     public void PlayGame()
     {
         Time.timeScale = 1f;
@@ -55,10 +61,16 @@ public class MainMenuManager : MonoBehaviour
         SceneManager.LoadScene("Stage3");
     }
 
+
     public void QuitGame()
     {
-        Application.Quit();
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
     }
+
 
         void UpdateStageButtons()
     {

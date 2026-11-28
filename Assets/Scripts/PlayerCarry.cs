@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 
 public class PlayerCarry : MonoBehaviour
@@ -8,6 +9,9 @@ public class PlayerCarry : MonoBehaviour
     public float carryRange = 2f;
     public ZonaEvakuasi zonaEvakuasi;
     public MedicalManager medicalManager;
+
+    [Header("Drop Settings")]
+    public float jarakLepasKorban = 5f;
 
     [Header("Interaction UI")]
     public InteractPromptUI interactPromptUI;
@@ -167,6 +171,16 @@ public class PlayerCarry : MonoBehaviour
         }
     }
 
+    void PlayCarrySFX()
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(
+                AudioManager.Instance.victimCarrySFX
+            );
+        }
+    }
+
     void PasangKorban(Victim victim)
     {
         if (victim == null || victim.sudahDievakuasi)
@@ -198,6 +212,8 @@ public class PlayerCarry : MonoBehaviour
 
         if (interactPromptUI != null)
             interactPromptUI.HidePrompt(this);
+
+        PlayCarrySFX();
     }
 
     public bool TerimaKorbanDariVan(Victim victim)
@@ -237,6 +253,8 @@ public class PlayerCarry : MonoBehaviour
 
         korbanDibawa = null;
 
+        PlayCarrySFX();
+
         return victim;
     }
 
@@ -269,6 +287,8 @@ public class PlayerCarry : MonoBehaviour
         if (animator != null)
             animator.SetBool("IsCarrying", false);
 
+        PlayCarrySFX();
+
         return victim;
     }
 
@@ -279,9 +299,17 @@ public class PlayerCarry : MonoBehaviour
 
         Victim victim = korbanDibawa;
 
+        Vector3 posisiJatuh = transform.position +
+            transform.forward * jarakLepasKorban;
+
+        posisiJatuh.y = victim.transform.position.y;
+
         victim.transform.SetParent(null);
+        victim.transform.position = posisiJatuh;
+
         victim.sedangDibawa = false;
         victim.SetCarried(false);
+        AturColliderKorban(victim, true);
 
         Rigidbody rb = victim.GetComponent<Rigidbody>();
 
@@ -292,15 +320,15 @@ public class PlayerCarry : MonoBehaviour
             rb.angularVelocity = Vector3.zero;
         }
 
-        AturColliderKorban(victim, true);
-
         if (animator != null)
             animator.SetBool("IsCarrying", false);
 
+        korbanDibawa = null;
+
+        PlayCarrySFX();
+
         if (zonaEvakuasi != null)
             zonaEvakuasi.CekKorban(victim);
-
-        korbanDibawa = null;
     }
 
     public bool SedangMembawaKorban()

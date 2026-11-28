@@ -1,3 +1,5 @@
+
+using System.Collections;
 using UnityEngine;
 
 public class MedicalManager : MonoBehaviour
@@ -15,6 +17,7 @@ public class MedicalManager : MonoBehaviour
     public bool korbanSiapDirawat;
 
     private bool modeMedisAktif;
+    private bool tindakanSedangDiputar;
     private int tahapPerawatan;
 
     void Start()
@@ -22,7 +25,6 @@ public class MedicalManager : MonoBehaviour
         if (medicalPanel != null)
             medicalPanel.SetActive(false);
     }
-
 
     void Update()
     {
@@ -98,6 +100,7 @@ public class MedicalManager : MonoBehaviour
         korbanSiapDirawat = true;
         tahapPerawatan = 0;
         modeMedisAktif = false;
+        tindakanSedangDiputar = false;
 
         Debug.Log("Korban berhasil diletakkan di kasur medis.");
 
@@ -119,11 +122,53 @@ public class MedicalManager : MonoBehaviour
 
         tahapPerawatan++;
 
+        AudioClip clip = AmbilSFXMedis(jenisTindakan);
+
+        tindakanSedangDiputar = true;
+
         if (tahapPerawatan == 1)
             Debug.Log("Luka berhasil dibersihkan.");
         else if (tahapPerawatan == 2)
             Debug.Log("Kasa berhasil dipasang.");
-        else if (tahapPerawatan == 3)
+
+        StartCoroutine(TungguSFXMedis(clip));
+
+        return true;
+    }
+
+    AudioClip AmbilSFXMedis(int jenisTindakan)
+    {
+        if (AudioManager.Instance == null)
+            return null;
+
+        switch (jenisTindakan)
+        {
+            case 0:
+                return AudioManager.Instance.alcoholSFX;
+
+            case 1:
+                return AudioManager.Instance.gauzeSFX;
+
+            case 2:
+                return AudioManager.Instance.bandageSFX;
+
+            default:
+                return null;
+        }
+    }
+
+    IEnumerator TungguSFXMedis(AudioClip clip)
+    {
+        if (clip != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySFX(clip);
+
+            yield return new WaitForSecondsRealtime(clip.length);
+        }
+
+        tindakanSedangDiputar = false;
+
+        if (tahapPerawatan == 3)
         {
             Debug.Log("Perawatan medis selesai.");
 
@@ -132,8 +177,6 @@ public class MedicalManager : MonoBehaviour
 
             missionManager.SelesaikanMedical();
         }
-
-        return true;
     }
 
     bool BolehMerawat()
@@ -141,7 +184,8 @@ public class MedicalManager : MonoBehaviour
         return missionManager != null &&
                missionManager.currentPhase == MissionManager.MissionPhase.Medical &&
                korbanSiapDirawat &&
-               modeMedisAktif;
+               modeMedisAktif &&
+               !tindakanSedangDiputar;
     }
 
     void BukaUI()

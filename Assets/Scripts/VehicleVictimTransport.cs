@@ -116,6 +116,7 @@ public class VehicleVictimTransport : MonoBehaviour
         korban = victim;
         korbanSudahDimuat = true;
         korban.gameObject.SetActive(false);
+        missionManager.SelesaikanMuatKorban();
 
         Debug.Log("Korban berhasil dimuat ke van.");
     }

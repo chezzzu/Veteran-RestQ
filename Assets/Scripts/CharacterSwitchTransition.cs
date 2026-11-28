@@ -69,6 +69,10 @@ public class CharacterSwitchTransition : MonoBehaviour
         characterName.text = nama;
 
         characterSwitchPanel.SetActive(true);
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayCharacterSwitchSFX();
+
         panelCanvasGroup.alpha = 1f;
 
         panelRect.anchoredPosition =

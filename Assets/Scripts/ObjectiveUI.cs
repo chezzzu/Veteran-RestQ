@@ -7,8 +7,10 @@ public class ObjectiveUI : MonoBehaviour
     [Header("References")]
     public MissionManager missionManager;
     public TMP_Text objectiveText;
+    public AutoScrollObjective autoScrollObjective;
 
     private MissionManager.MissionPhase faseTerakhir;
+    private MissionManager.TransportStep transportStepTerakhir;
 
     void Start()
     {
@@ -26,32 +28,48 @@ public class ObjectiveUI : MonoBehaviour
         if (missionManager == null || objectiveText == null)
             return;
 
-        if (faseTerakhir != missionManager.currentPhase)
+        if (faseTerakhir != missionManager.currentPhase ||
+            transportStepTerakhir != missionManager.currentTransportStep)
+        {
             UpdateObjective();
+        }
     }
 
     void UpdateObjective()
     {
         faseTerakhir = missionManager.currentPhase;
+        transportStepTerakhir = missionManager.currentTransportStep;
 
         switch (faseTerakhir)
         {
             case MissionManager.MissionPhase.Rescue:
-                objectiveText.text = "Bawa korban ke zona evakuasi";
+                objectiveText.text = "Selamatkan korban dan bawa ke Zona Evakuasi";
                 break;
 
             case MissionManager.MissionPhase.Transport:
-                objectiveText.text = "Antar korban ke pos medis";
+                switch (transportStepTerakhir)
+                {
+                    case MissionManager.TransportStep.PickupVictim:
+                        objectiveText.text = "Jemput korban di Zona Evakuasi dan masukkan ke kendaraan";
+                        break;
+
+                    case MissionManager.TransportStep.DeliverVictim:
+                        objectiveText.text = "Antarkan korban ke Pos Medis Dan Letakkan Korban di Kasur Medis";
+                        break;
+                }
                 break;
 
             case MissionManager.MissionPhase.Medical:
-                objectiveText.text = "Rawat korban hingga selesai";
+                objectiveText.text = "Lakukan pertolongan medis kepada korban";
                 break;
 
             case MissionManager.MissionPhase.Complete:
                 objectiveText.text = "Misi penyelamatan berhasil!";
                 break;
         }
+
+        if (autoScrollObjective != null)
+            autoScrollObjective.UpdateScroll();
 
         Debug.Log("Objective diperbarui: " + objectiveText.text);
     }
